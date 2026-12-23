@@ -249,7 +249,7 @@ export default function Admin() {
     return (
       <div className="admin login">
         <a className="brand" href="/">
-          QREATIVA
+          <img src="/QREATIVA.svg" width="156" height="36" alt="QREATIVA" />
         </a>
         <h2>Masuk admin</h2>
         {!db ? (
@@ -384,7 +384,7 @@ export default function Admin() {
         }
       }}>
         <a href="/" className="brand">
-          QREATIVA
+          <img src="/QREATIVA.svg" width="156" height="36" alt="QREATIVA" />
         </a>
         <button
           id="admin-toggle"

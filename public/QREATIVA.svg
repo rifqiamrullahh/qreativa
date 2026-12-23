@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 525 120" width="525" height="120" role="img" aria-label="QREATIVA">
+  <title>QREATIVA</title>
+  <circle cx="52" cy="52" r="38" fill="none" stroke="#003D79" stroke-width="24"/>
+  <path fill="#FFB81C" d="M42 66h31l36 36H94v15Z"/>
+  <g fill="#003D79" fill-rule="evenodd" transform="translate(110 17)">
+    <path d="M0 74V0h32c18 0 28 10 28 25 0 11-5 19-15 23l18 26H39L24 51h-4v23ZM20 17v18h11c6 0 9-3 9-9s-3-9-9-9Z"/>
+    <path d="M67 0h52v17H87v11h29v17H87v12h32v17H67Z"/>
+    <path d="M121 74l30-74h20l30 74h-22l-5-13h-27l-5 13Zm32-29h15l-7.5-21Z"/>
+    <path d="M188 0h61v18h-20v56h-21V18h-20Z"/>
+    <path d="M255 0h20v74h-20Z"/>
+    <path d="M279 0h22l17 48 17-48h22l-29 74h-20Z"/>
+    <path d="M333 74l30-74h20l30 74h-22l-5-13h-27l-5 13Zm32-29h15l-7.5-21Z"/>
+  </g>
+</svg>

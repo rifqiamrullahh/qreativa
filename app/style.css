@@ -1,7 +1,7 @@
 :root {
-  --blue: #406280;
-  --sage: #c9dfcd;
-  --ink: #203247;
+  --blue: #003d79;
+  --gold: #ffb81c;
+  --ink: #08294c;
   --line: #dfe4ef;
 }
 * {
@@ -144,6 +144,7 @@ summary {
 }
 .brand img {
   max-height: 50px;
+  object-fit: contain;
   max-width: 156px;
 }
 header {
@@ -161,6 +162,10 @@ nav a {
   color: var(--ink);
   font-size: 15px;
   padding: 14px 0;
+}
+nav a[aria-current] {
+  text-decoration: underline 3px var(--gold);
+  text-underline-offset: 7px;
 }
 nav a[aria-current],
 nav a:hover {
@@ -186,9 +191,10 @@ nav a:hover {
   border: 1px solid #b4bfda;
   color: var(--ink);
 }
-.lime,
+.bar > .btn,
+.gold,
 .banner {
-  background: var(--sage);
+  background: var(--gold);
   color: var(--ink);
 }
 .banner {
@@ -227,7 +233,7 @@ nav a:hover {
   margin-bottom: 12px;
 }
 .soft {
-  background: #f6f7f6;
+  background: #f5f8fc;
 }
 .grid,
 .articles,
@@ -291,13 +297,16 @@ nav a:hover {
   gap: 7%;
   padding-block: 74px;
 }
-.blue { background: #e6eef1; color: var(--ink); }
+.blue { background: var(--blue); color: white; }
+.blue input { color: var(--ink); }
+.blue :focus-visible, footer :focus-visible { outline-color: var(--gold); }
+.sheet :focus-visible { outline-color: var(--blue); }
 footer {
-  background: #263f55;
+  background: #002852;
   color: white;
 }
 .blue .eyebrow {
-  color: var(--blue);
+  color: var(--gold);
 }
 .fields {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -399,6 +408,8 @@ details[open] svg {
   color: white;
   margin: 0 0 12px;
 }
+.bottom .signature { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.bottom img { width: 145px; }
 .bottom strong {
   font-size: 23px;
 }
@@ -433,7 +444,7 @@ dialog img {
   max-height: 80vh;
 }
 dialog::backdrop {
-  background: #203247af;
+  background: #08294caf;
 }
 .mini img {
   width: 70px;
@@ -457,10 +468,11 @@ dialog::backdrop {
     width: 91%;
   }
 }
-@media (max-width: 880px) {
+@media (max-width: 1000px) {
   .bar {
     height: 66px;
   }
+  .brand img { max-width: min(138px, 48vw); height: auto; }
   .brand {
     font-size: 23px;
   }
@@ -483,8 +495,10 @@ dialog::backdrop {
     left: 0;
     width: 100%;
     background: white;
-    box-shadow: 0 20px 20px #20324714;
+    box-shadow: 0 20px 20px #08294c14;
   }
+}
+@media (max-width: 880px) {
   .split,
   .articles {
     grid-template-columns: 100%;
@@ -516,7 +530,7 @@ dialog::backdrop {
     right: 5%;
     z-index: 7;
     box-shadow: 0 3px 18px #121c4426;
-    background: var(--sage);
+    background: var(--gold);
     color: var(--ink);
   }
   footer .pad {

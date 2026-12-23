@@ -61,7 +61,11 @@ export function Header({ s, page }: { s: Row; page: string }) {
       <header>
         <div className="wrap bar">
           <a className="brand" href="/">
-            {s.logo ? <img src={asset(s.logo)} alt={s.title} /> : s.title}
+            {s.logo ? (
+              <img src={asset(s.logo)} alt={s.title} />
+            ) : (
+              <img src="/QREATIVA.svg" width="156" height="36" alt={s.title} />
+            )}
           </a>
           <nav className={open ? "open" : ""}>
             {[

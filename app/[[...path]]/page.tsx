@@ -70,7 +70,7 @@ export async function generateMetadata(props: Props) {
     title,
     description,
     alternates: { canonical: "/" + path.join("/") },
-    icons: s.icon ? { icon: asset(s.icon) } : undefined,
+    icons: { icon: asset(s.icon) || "/q-mark.svg" },
     openGraph: { title, description, images: [asset(item?.image || s.image)] },
   };
 }
@@ -479,11 +479,13 @@ export default async function Page(props: Props) {
         <div className="wrap pad">
           <div className="heading">
             <h2>Sudah punya rencana acara?</h2>
-            <Chat s={s} styleName="btn lime" label="Konsultasi WhatsApp" />
+            <Chat s={s} styleName="btn gold" label="Konsultasi WhatsApp" />
           </div>
           <div className="bottom">
             <div>
-              <strong>{s.title} by HQ</strong>
+              {s.logo ? <strong>{s.title} by HQ</strong> : (
+                <a className="signature" href="/"><img src="/QREATIVA-white.svg" alt={s.title} />by HQ</a>
+              )}
               <p>{s.tagline}</p>
               {s.city}
             </div>
