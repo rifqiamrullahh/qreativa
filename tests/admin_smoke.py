@@ -29,7 +29,7 @@ with sync_playwright() as p:
   mobile=width<=780
   assert pg.locator('#admin-toggle').is_visible()==mobile
   if mobile: btn('Menu')
-  assert pg.locator('#admin-menu button').evaluate_all('els=>els.length===11 && els.every(e=>e.offsetHeight>=44 && e.offsetHeight<60 && e.scrollWidth<=e.clientWidth)')
+  assert pg.locator('#admin-menu button').evaluate_all('els=>els.length===12 && els.every(e=>e.offsetHeight>=44 && e.offsetHeight<60 && e.scrollWidth<=e.clientWidth)')
   assert pg.evaluate('document.documentElement.scrollWidth<=innerWidth')
   if mobile: btn('Tutup')
  btn('Menu');btn('Produk')

@@ -7,8 +7,10 @@ import Image from "@tiptap/extension-image";
 import { TableKit } from "@tiptap/extension-table";
 import { Menu, X } from "lucide-react";
 import "./admin.css";
+import CRM from "./crm-panel";
 const menu: Record<string, string> = {
   dashboard: "Dashboard",
+  crm: "CRM",
   produk: "Produk",
   kategori: "Kategori",
   artikel: "Artikel",
@@ -234,6 +236,7 @@ export default function Admin() {
         F(null);
       }
     });
+    if (location.pathname.startsWith("/admin/crm")) T("crm");
     run(auth);
     return () => sub.data.subscription.unsubscribe();
   }, []);
@@ -242,6 +245,7 @@ export default function Admin() {
     M("");
     V(false);
     T(k);
+    if (k === "crm" || tab === "crm") history.replaceState(null, "", k === "crm" ? "/admin/crm" : "/admin");
     F(k === "situs" ? rows.find((r) => r.kind === "situs") || null : null);
   }
   const set = (k: string, v: any) => F((r) => (r ? { ...r, [k]: v } : r));
@@ -412,6 +416,7 @@ export default function Admin() {
       <main>
         <h2>{menu[tab]}</h2>
         {(msg || busy) && <p role="status">{busy ? "Memproses…" : msg}</p>}
+        {tab === "crm" && <CRM />}
         {tab === "dashboard" && (
           <>
             <div className="grid">
