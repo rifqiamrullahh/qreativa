@@ -70,7 +70,7 @@ export async function generateMetadata(props: Props) {
     title,
     description,
     alternates: { canonical: "/" + path.join("/") },
-    icons: { icon: asset(s.icon) || "/q-mark.svg" },
+    icons: { icon: asset(s.icon) || "/q-mark.svg", apple: "/qreativa-180.png" },
     openGraph: { title, description, images: [asset(item?.image || s.image)] },
   };
 }

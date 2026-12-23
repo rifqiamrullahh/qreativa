@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080" width="1080" height="1080" role="img" aria-label="Qreativa">
+<title>Qreativa</title>
+
+<g transform="translate(320 168) scale(4.12)">
+  <circle cx="52" cy="52" r="38" fill="none" stroke="#003D79" stroke-width="24"/>
+  <path fill="#FFB81C" d="M42 66h31l36 36H94v15Z"/>
+
+</g>
+<g transform="translate(154 695) scale(1.5)">
+  <circle cx="52" cy="52" r="38" fill="none" stroke="#003D79" stroke-width="24"/>
+  <path fill="#FFB81C" d="M42 66h31l36 36H94v15Z"/>
+  <g fill="#003D79" fill-rule="evenodd">
+    <path d="M109 98V32h19v9q8-15 25-9l-5 19q-19-5-19 17v30Z"/>
+    <path d="M216 71h-45c3 13 20 15 28 4l15 9c-6 10-16 16-30 16-20 0-34-15-34-35s15-35 34-35c22 0 35 17 32 41Zm-45-13h26c-2-15-23-15-26 0Z"/>
+    <path d="M291 32v66h-20v-7c-5 6-11 9-20 9-17 0-30-15-30-35s13-35 30-35c9 0 15 3 20 9v-7Zm-35 17c-20 0-20 32 0 32s20-32 0-32Z"/>
+    <path d="M305 16l20-2v18h14v17h-14v24q0 10 15 7v18c-22 6-35-2-35-22V49h-8V32h8Z"/>
+    <circle cx="357" cy="16" r="11"/>
+    <path d="M347 32h20v66h-20Z"/>
+    <path d="M372 32h22l14 41 14-41h22l-26 66h-21Z"/>
+    <path d="M512 32v66h-20v-7c-5 6-11 9-20 9-17 0-30-15-30-35s13-35 30-35c9 0 15 3 20 9v-7Zm-35 17c-20 0-20 32 0 32s20-32 0-32Z"/>
+  </g>
+</g>
+</svg>
