@@ -1,0 +1,33 @@
+{
+  "name": "qreativa",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "build": "next build --webpack",
+    "dev": "next dev --webpack",
+    "start": "next start"
+  },
+  "keywords": [],
+  "author": "",
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
+    "@supabase/supabase-js": "^2.121.0",
+    "@tiptap/extension-image": "^3.35.3",
+    "@tiptap/extension-table": "^3.35.3",
+    "@tiptap/react": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/sanitize-html": "^2.16.2",
+    "lucide-react": "^1.95.0",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sanitize-html": "^2.19.0",
+    "typescript": "^5.9.3"
+  },
+  "private": true
+}
