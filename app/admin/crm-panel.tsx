@@ -28,37 +28,33 @@ function options(list: string[]) {
   return list.map((x) => <option key={x}>{x}</option>);
 }
 function templates(x: Lead) {
-  const hello =
-    "Halo tim " + (x.name || "Bapak/Ibu") + ", saya Rifqi dari Qreativa. ";
-  const product = x.details.product || "seminar kit";
+  const { product, segment } = x.details;
+  const greeting = x.name.trim() ? `Halo, Tim ${x.name.trim()}.` : "Halo, Bapak/Ibu.";
+  const intro = greeting + " Perkenalkan, saya Rifqi dari Qreativa, Purwokerto.";
+  const occasion = segment === "Hotel"
+    ? "rapat dan seminar di hotel"
+    : segment === "Kampus"
+      ? "seminar dan lokakarya di kampus"
+      : /kesehatan/i.test(segment || "")
+        ? "seminar dan pelatihan tenaga kesehatan"
+        : "seminar dan acara perusahaan";
+  const packages = new Map([
+    ["essential", "seminar kit berisi tas dengan logo acara, blok catatan A5, pulpen, dan stiker"],
+    ["premium", "seminar kit berisi tas kanvas, botol minum, buku spiral, pulpen, dan kartu ucapan"],
+    ["raras", "paket suvenir berisi pouch batik, buku catatan bermotif batik, pulpen, dan kartu ucapan"],
+    ["nurse kit", "paket pelatihan berisi pouch, botol minum, buku catatan, pulpen, dan penjepit kartu identitas"],
+  ]);
+  const example = packages.get(product?.trim().toLowerCase()) ||
+    "paket perlengkapan peserta seperti tas, buku catatan, dan pulpen";
+  const offer = `Kami membantu menyiapkan perlengkapan untuk ${occasion}. Salah satu pilihannya adalah ${example}.`;
   return [
-    x.details.opener ||
-      hello +
-        "Boleh saya kirim dua pilihan " +
-        product +
-        " sesuai anggaran acara?",
-    hello +
-      "Siapa yang bisa saya hubungi untuk menawarkan " +
-      product +
-      " untuk agenda mendatang?",
-    hello +
-      "Berikut katalog kami " +
-      location.origin +
-      "/katalog. Berapa perkiraan jumlah peserta dan kapan produknya dibutuhkan?",
-    hello +
-      "Apakah sudah ada kesempatan melihat pilihan " +
-      product +
-      " kemarin? Saya bisa bantu sesuaikan isinya.",
-    hello +
-      "Apakah ada yang ingin disesuaikan dari penawaran " +
-      product +
-      " yang kami kirim?",
-    hello +
-      "Terima kasih atas masukannya. Berapa kisaran anggaran per peserta agar kami bisa menyusun alternatif?",
-    hello +
-      "Apakah tim sedang menyiapkan agenda berikutnya? Kami bisa bantu menyesuaikan " +
-      product +
-      " dari pesanan sebelumnya.",
+    `${intro}\n\n${offer} Isi dan desainnya bisa kami sesuaikan dengan kebutuhan serta anggaran penyelenggara.\n\nJika berkenan, boleh saya kirimkan contoh desain dan kisaran harga melalui WhatsApp ini? Terima kasih.`,
+    `${intro}\n\n${offer}\n\nBolehkah saya kirimkan contoh desain dan kisaran harganya lewat DM ini sebagai referensi? Terima kasih, ya. 🙏`,
+    `${greeting} Terima kasih sudah berkenan melihat katalog Qreativa. Berikut pilihan seminar kit dan suvenir kami.\n\n${location.origin}/katalog\n\nJika ada paket yang menarik, kami bisa bantu menghitung estimasi biaya berdasarkan jumlah peserta.`,
+    `${greeting} Saya Rifqi dari Qreativa. Izin menindaklanjuti pesan saya mengenai perlengkapan untuk ${occasion}. Jika masih diperlukan, saya bisa bantu menyiapkan beberapa pilihan sesuai anggaran. Terima kasih atas waktunya.`,
+    `${greeting} Saya Rifqi dari Qreativa. Izin menindaklanjuti penawaran yang kami kirimkan sebelumnya. Apakah ada rincian isi paket, biaya, atau waktu produksi yang perlu kami jelaskan lebih lanjut?`,
+    `${greeting} Terima kasih atas masukannya mengenai harga. Jika berkenan, boleh kami tahu kisaran anggaran per paket? Kami akan coba menyusun alternatif dengan tetap mengutamakan barang yang paling dibutuhkan.`,
+    `${greeting} Saya Rifqi dari Qreativa. Terima kasih atas kepercayaan pada pesanan sebelumnya. Jika ada agenda baru, kami siap membantu menyiapkan perlengkapan acara. Bolehkah saya kirimkan pilihan paket terbaru sebagai referensi?`,
   ];
 }
 export default function CRM() {
