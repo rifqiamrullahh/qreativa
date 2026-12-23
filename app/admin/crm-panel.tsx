@@ -14,6 +14,7 @@ import {
   shift,
   stages,
 } from "./crm-data";
+import PackageReply from "./package-reply";
 import "./crm.css";
 
 const empty: Lead = {
@@ -71,6 +72,7 @@ export default function CRM() {
   const [note, N] = useState(""),
     [message, W] = useState(""),
     [template, H] = useState(0);
+  const [showPackages, setShowPackages] = useState(false);
   async function run(fn: () => Promise<void>) {
     B(true);
     M("");
@@ -106,6 +108,7 @@ export default function CRM() {
     return () => clearInterval(t);
   }, []);
   function edit(x: Lead | null) {
+    setShowPackages(false);
     setDraft(x);
     N("");
     H(0);
@@ -372,6 +375,11 @@ export default function CRM() {
             </p>
           ) : (
             <>
+              <div className="reply-switch">
+                <button aria-pressed={!showPackages} onClick={() => setShowPackages(false)}>Pesan awal & lainnya</button>
+                <button aria-pressed={showPackages} onClick={() => setShowPackages(true)}>Balasan paket</button>
+              </div>
+              {showPackages ? <PackageReply lead={draft} /> : <>
               <select
                 aria-label="Template"
                 value={template}
@@ -450,6 +458,7 @@ export default function CRM() {
                   </a>
                 )}
               </div>
+              </>}
               <p>
                 Pengiriman manual. Setelah mengirim, ubah tahap dan simpan
                 interaksi.

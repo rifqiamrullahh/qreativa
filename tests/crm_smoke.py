@@ -6,7 +6,7 @@ with sync_playwright() as p:
  pg.on('pageerror',lambda e: print('error',str(e)[:200]))
  user={'id':'test','email':'example@example.com','aud':'authenticated','role':'authenticated','app_metadata':{},'user_metadata':{}}
  records=[]
- leads=[dict(id=str(i),revision=1,name='Organisasi '+str(i),details=dict(stage='Baru',priority='A',rank=str(i+1),wa='628123456789'+str(i),hold='ya' if i==1 else '',segment='EO')) for i in range(100)]
+ leads=[dict(id=str(i),revision=1,name='Organisasi '+str(i),details=dict(stage='Baru',priority='A',rank=str(i+1),wa='628123456789'+str(i),hold='ya' if i==1 else '',segment='EO',ig='test_profile')) for i in range(100)]
  def serve(route):
   req=route.request;url=req.url
   data=[]
@@ -53,6 +53,20 @@ with sync_playwright() as p:
  btn('← Daftar prospek')
  pg.locator('.lead').first.click()
  fits()
+ btn('Balasan paket')
+ pg.evaluate("""() => {navigator.canShare = () => true; navigator.share = async ({files,text}) => {window.shared = [files[0].name, files[0].size, text]}}""")
+ for name,price in [('Essential','35.000'),('Raras','75.000'),('Nurse Kit','85.000'),('Premium','100.000')]:
+  pg.locator('.package-reply select').select_option(label=name)
+  btn('Bagikan gambar & teks')
+  fn,size,message=pg.evaluate('window.shared')
+  assert fn=='Qreativa-'+name.replace(' ','-')+'.jpg' and size>300000 and price in message
+  assert fn in pg.locator('.package-reply a[href*="wa.me"]').get_attribute('href')
+  assert pg.locator('.package-reply a[href*="ig.me"]').count()
+ fits()
+ pg.evaluate('navigator.canShare=()=>false')
+ btn('Bagikan gambar & teks')
+ pg.get_by_text('Browser ini belum',exact=False).wait_for()
+ btn('Pesan awal & lainnya')
  assert 'text=' in pg.locator('a[href*="wa.me"]').first.get_attribute('href')
  pg.locator('.sheet select').first.select_option('Dihubungi')
  from datetime import date,timedelta

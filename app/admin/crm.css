@@ -146,3 +146,37 @@
     padding: 10px 5px;
   }
 }
+.crm .reply-switch {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  padding:4px;
+  border-radius:16px;
+  background:#edf3fa;
+  margin:14px 0;
+}
+.admin .crm .reply-switch button {
+  text-align:center;
+  font-size:14px;
+  padding:8px 4px;
+}
+.admin .crm .reply-switch button[aria-pressed=true] {
+  background:#073462;
+  color:white;
+  box-shadow:inset 0 -3px #ffbb25;
+}
+.crm .package-body {
+  display:grid;
+  grid-template-columns:minmax(0, 320px) minmax(0,1fr);
+  gap:16px;
+  align-items:start;
+  margin:10px 0;
+}
+.crm .package-body a { padding:0; }
+.crm .package-body img { width:100%;height:auto;display:block;border:1px solid #dce6f0;border-radius:12px; }
+.crm .package-body textarea { line-height:1.45; }
+.crm .package-reply .primary { width:100%;text-align:center; }
+.crm .package-reply .bar { background:#f3f6fa;padding:6px;border-radius:12px; }
+@media(max-width:940px) {
+  .crm .package-body { grid-template-columns:minmax(0,1fr);gap:6px; }
+  .crm .package-body a { width:min(100%,360px);margin:auto; }
+}
