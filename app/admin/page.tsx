@@ -5,6 +5,7 @@ import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Image from "@tiptap/extension-image";
 import { TableKit } from "@tiptap/extension-table";
+import { Menu, X } from "lucide-react";
 import "./admin.css";
 const menu: Record<string, string> = {
   dashboard: "Dashboard",
@@ -160,6 +161,7 @@ function Writer({
   );
 }
 export default function Admin() {
+  const [menuOpen, setMenuOpen] = useState(false);
   const [user, U] = useState(""),
     [tab, T] = useState("dashboard"),
     [msg, M] = useState(""),
@@ -236,6 +238,7 @@ export default function Admin() {
     return () => sub.data.subscription.unsubscribe();
   }, []);
   function select(k: string) {
+    setMenuOpen(false);
     M("");
     V(false);
     T(k);
@@ -374,20 +377,37 @@ export default function Admin() {
     );
   return (
     <div className="admin pane">
-      <aside>
+      <aside onKeyDown={(event) => {
+        if (event.key === "Escape" && menuOpen) {
+          setMenuOpen(false);
+          document.getElementById("admin-toggle")?.focus();
+        }
+      }}>
         <a href="/" className="brand">
           QREATIVA
         </a>
-        {Object.entries(menu).map(([k, t]) => (
-          <button
-            key={k}
-            className={tab === k ? "active" : ""}
-            onClick={() => select(k)}
-          >
-            {t}
-          </button>
-        ))}
-        <button onClick={() => db!.auth.signOut()}>Keluar</button>
+        <button
+          id="admin-toggle"
+          aria-expanded={menuOpen}
+          aria-controls="admin-menu"
+          onClick={() => setMenuOpen(!menuOpen)}
+        >
+          {menuOpen ? <X size={19} aria-hidden /> : <Menu size={19} aria-hidden />}
+          {menuOpen ? "Tutup" : "Menu"}
+        </button>
+        <div id="admin-menu" role="navigation" aria-label="Menu admin">
+          {Object.entries(menu).map(([k, t]) => (
+            <button
+              key={k}
+              className={tab === k ? "active" : ""}
+              aria-current={tab === k ? "page" : undefined}
+              onClick={() => select(k)}
+            >
+              {t}
+            </button>
+          ))}
+          <button onClick={() => db!.auth.signOut()}>Keluar</button>
+        </div>
       </aside>
       <main>
         <h2>{menu[tab]}</h2>

@@ -88,19 +88,75 @@
 .admin .grid {
   margin-top: 24px;
 }
+#admin-toggle {
+  display: none;
+}
+#admin-menu {
+  display: grid;
+  gap: 6px;
+}
+.admin aside button {
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+.admin main,
+.admin .fields > * {
+  min-width: 0;
+}
+.admin main > .grid:first-of-type button {
+  border: 1px solid var(--line);
+}
 @media (max-width: 780px) {
+  .admin.pane {
+    grid-template-rows: auto 1fr;
+  }
+  .admin main > .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 12px 0 24px;
+  }
+  .admin main > .grid button {
+    padding: 12px;
+  }
+  .admin main > .grid h2 {
+    margin: 4px 0 0;
+  }
   .pane,
   .admin .fields {
     grid-template-columns: 100%;
   }
   .admin aside {
-    flex-direction: row;
-    overflow-x: auto;
+    display: grid;
+    grid-template-columns: 1fr auto;
     align-items: center;
-    padding: 8px;
+    padding: 10px 4%;
+    border-bottom: 1px solid var(--line);
   }
-  .admin .brand {
-    margin: 0 16px 0 0;
+  #admin-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--blue);
+    color: white;
+  }
+  #admin-menu {
+    display: none;
+    grid-column: 1 / -1;
+    margin-top: 6px;
+  }
+  #admin-toggle[aria-expanded="true"] + #admin-menu {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #admin-menu button {
+    border: 1px solid var(--line);
+    padding: 8px 10px;
+  }
+  #admin-menu button:last-child {
+    grid-column: 1 / -1;
+    text-align: center;
+    color: #923b36;
+    background: white;
   }
   .admin .dock button:not(.btn) {
     font-size: 14px;
