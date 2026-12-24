@@ -14,6 +14,7 @@ for (const name of ["Essential", "Raras", "Nurse-Kit", "Premium"]) {
 const revision = process.env.WORKERS_CI_COMMIT_SHA;
 if (revision) {
   assert.match(revision, /^[a-f0-9]{40}$/i);
-  writeFileSync("dist/client/worker-version.json", JSON.stringify({revision:revision.slice(0,12)}));
+  writeFileSync("dist/client/worker-version.json", JSON.stringify({revision:revision.slice(0,12), source:"workers-builds"}));
+  console.log("Cloudflare build revision:", revision.slice(0,12));
 }
 console.log("Verified the trial Worker target and all four package assets.");
