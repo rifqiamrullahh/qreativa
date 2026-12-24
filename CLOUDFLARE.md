@@ -26,3 +26,7 @@ Jalankan build sebelum Wrangler agar konfigurasi dist/server digunakan. Untuk de
 - URL kanonis tetap di Vercel dan halaman uji memakai noindex. Setelah memutuskan pindah permanen, perbarui NEXT_PUBLIC_SITE_URL, pengaturan indeks, tautan dalam aset serta daftar URL pengalihan Auth Supabase.
 - Periksa beranda, katalog, detail, blog, login, dan CRM dari HP. Gunakan akun admin sendiri hanya setelah klaim. Cek waktu CPU dan error di Metrics saat menerima trafik nyata.
 - Kode uji memakai vinext dan plugin Cloudflare Vite versi 1 dengan Wrangler. Periksa ulang kompatibilitas bila mengganti versi mayor.
+
+## Pemeriksaan otomatis integrasi
+
+Gunakan kedua perintah npm di atas agar tes harga, pemeriksaan nama Worker, dan pemeriksaan gambar paket berjalan dalam proses Cloudflare Builds. Pemeriksaan menghentikan deploy apabila cabang CI berbeda, Worker salah, atau konfigurasi memuat rute domain produksi. Setelah build Git berhasil, buka /worker-version.json di domain Worker. Nilai revision harus sama dengan 12 karakter pertama commit GitHub yang dibangun. Deployment sementara dari Wrangler tanpa metadata CI tidak menyertakan penanda ini.
