@@ -1,0 +1,14 @@
+.qvendor{color:#083561;overflow-wrap:anywhere;min-width:0}
+.qvendor .qgrid,.qvendor .qcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin:18px 0}
+.qvendor .qcards{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.qvendor .qrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.admin .qvendor label{display:block;margin:0 0 8px;min-width:0}
+.admin .qvendor :is(input,select,textarea){width:100%;min-width:0;min-height:46px;padding:10px;border:1px solid #cad6e3;background:white;border-radius:10px;font-size:16px;color:#173450}
+.qvendor article{padding:18px;background:white;border:1px solid #dae2ec;border-top:4px solid #edb647;border-radius:16px;display:flex;flex-direction:column;gap:7px;min-width:0}
+.qvendor article h3,.qvendor article p{margin:0}
+.qvendor article p{white-space:pre-line;font-size:14px;margin-bottom:auto}
+.qvendor strong{font-size:19px;margin:6px 0}
+.qvendor small,.qvendor p{color:#52647b}
+.qvendor .qrow a:not(.btn){text-decoration:underline;display:inline-flex;align-items:center;min-height:44px;font-size:14px}
+.admin .qvendor .btn{display:inline-flex;width:auto;background:#073462;color:white;border-radius:12px;padding:12px 16px;min-height:44px;align-items:center}
+.qvendor [role=alert]{color:#a21515}
