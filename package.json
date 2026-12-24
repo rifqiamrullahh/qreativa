@@ -6,7 +6,10 @@
     "test": "node --test tests/*.test.mjs",
     "build": "next build --webpack",
     "dev": "next dev --webpack",
-    "start": "next start"
+    "start": "next start",
+    "cf:build": "QREATIVA_TRIAL=1 NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL:-https://qreativa.vercel.app} vinext build",
+    "cf:deploy": "wrangler deploy",
+    "cf:preview": "wrangler dev --local"
   },
   "keywords": [],
   "author": "",
@@ -32,5 +35,15 @@
     "sanitize-html": "^2.19.0",
     "typescript": "^5.9.3"
   },
-  "private": true
+  "private": true,
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "1.72.4",
+    "@vitejs/plugin-react": "6.4.0",
+    "@vitejs/plugin-rsc": "0.5.41",
+    "react-server-dom-webpack": "19.3.1",
+    "vinext": "1.4.9",
+    "vite": "8.4.5",
+    "wrangler": "4.177.0"
+  },
+  "type": "module"
 }
