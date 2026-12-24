@@ -30,3 +30,5 @@ Jalankan build sebelum Wrangler agar konfigurasi dist/server digunakan. Untuk de
 ## Pemeriksaan otomatis integrasi
 
 Gunakan kedua perintah npm di atas agar tes harga, pemeriksaan nama Worker, dan pemeriksaan gambar paket berjalan dalam proses Cloudflare Builds. Pemeriksaan menghentikan deploy apabila cabang CI berbeda, Worker salah, atau konfigurasi memuat rute domain produksi. Setelah build Git berhasil, buka /worker-version.json di domain Worker. Nilai revision harus sama dengan 12 karakter pertama commit GitHub yang dibangun. Deployment sementara dari Wrangler tanpa metadata CI tidak menyertakan penanda ini.
+
+Untuk memeriksa deploy otomatis, cocokkan `source` bernilai `workers-builds` dan `revision` di [penanda versi Worker](https://qreativa-trial.odd-marjoram.workers.dev/worker-version.json) dengan commit terbaru di `cloudflare-trial`. Jika build gagal, periksa log di **Deployments → Build history** sebelum mencoba lagi. Jangan mengubah `main` untuk menguji Worker.
