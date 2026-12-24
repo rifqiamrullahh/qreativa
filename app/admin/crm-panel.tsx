@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { db, money } from "../../lib/data";
 import {
   Fields,
@@ -127,6 +127,24 @@ export default function CRM() {
     }
     setDraft({ ...draft, details });
   }
+  const deleteDialog = useRef<HTMLDialogElement>(null);
+  const savedLead = draft?.id ? rows.find((row) => row.id === draft.id) : undefined;
+  async function deleteLead(lead: Lead) {
+    const { data, error } = await db!
+      .from("qr_customers")
+      .delete()
+      .eq("id", lead.id)
+      .eq("revision", lead.revision)
+      .select("id")
+      .maybeSingle();
+    if (error) throw Error("Gagal menghapus prospek. Periksa koneksi dan izin admin.");
+    if (data?.id !== lead.id)
+      throw Error("Prospek berubah atau sudah dihapus. Muat ulang halaman.");
+    setRows((current) => current.filter((row) => row.id !== lead.id));
+    edit(null);
+    M(lead.name + " berhasil dihapus.");
+  }
+
   async function save() {
     if (!draft) return;
     const name = draft.name.trim();
@@ -482,6 +500,33 @@ export default function CRM() {
             </p>
           ))}
         </div>
+        {savedLead && (
+          <div className="crm-removal">
+            <button type="button" className="remove-lead" disabled={busy}
+              onClick={() => deleteDialog.current?.showModal()}>
+              Hapus prospek
+            </button>
+            <dialog ref={deleteDialog} aria-labelledby="delete-title" aria-describedby="delete-description">
+              <h3 id="delete-title">Hapus prospek?</h3>
+              <p id="delete-description">
+                <b>{savedLead.name}</b> beserta seluruh riwayatnya akan dihapus permanen.
+                Tindakan ini tidak bisa dibatalkan.
+              </p>
+              <div className="delete-actions">
+                <button type="button" onClick={() => deleteDialog.current?.close()}>
+                  Batal
+                </button>
+                <button type="button" className="confirm-delete" disabled={busy}
+                  onClick={() => {
+                    deleteDialog.current?.close();
+                    if (!busy) void run(() => deleteLead(savedLead));
+                  }}>
+                  Ya, hapus
+                </button>
+              </div>
+            </dialog>
+          </div>
+        )}
         <div className="savebar">
           {status}
           <button disabled={busy} className="primary" onClick={() => run(save)}>

@@ -180,3 +180,30 @@
   .crm .package-body { grid-template-columns:minmax(0,1fr);gap:6px; }
   .crm .package-body a { width:min(100%,360px);margin:auto; }
 }
+
+.crm .crm-removal { margin: 24px 0; }
+.admin .crm .remove-lead {
+  background: #fff;
+  color: #a72020;
+  border: 1px solid #e9baba;
+}
+.admin .crm .remove-lead:hover { background: #fff1f1; }
+.crm-removal dialog {
+  box-sizing: border-box;
+  width: min(390px, calc(100% - 32px));
+  margin: auto;
+  border: none;
+  border-radius: 18px;
+  padding: 22px;
+  color: #13385d;
+  background: white;
+  overflow-wrap: anywhere;
+}
+.crm-removal dialog::backdrop { background: rgb(4 25 50 / 58%); }
+.crm-removal h3 { margin: 0; font-size: 20px; }
+.crm-removal p { line-height: 1.55; }
+.crm .delete-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.admin .crm .delete-actions button { flex: 1 0 auto; text-align: center; }
+.admin .crm .delete-actions button:first-child { background: #edf3fa; color: #123861; }
+.admin .crm .confirm-delete { background: #b42323; color: white; }
+.admin .crm .confirm-delete:hover { background: #951c1c; }
