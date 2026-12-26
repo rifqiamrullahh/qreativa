@@ -622,3 +622,59 @@ dialog::backdrop {
 .shirt-picker button{display:flex;justify-content:space-between;align-items:center;padding:12px}
 .shirt-picker button span{margin:0}
 }
+
+/* Public procurement availability, displayed on the home and catalog pages. */
+.procurement-notice {
+  display: grid;
+  grid-template-columns: minmax(180px, 0.65fr) minmax(0, 1.35fr);
+  align-items: center;
+  gap: 16px 24px;
+  margin-block: 0 32px;
+  padding: 20px 24px;
+  border: 1px solid var(--line);
+  border-inline-start: 4px solid var(--gold);
+  border-radius: 18px;
+  background: #f5f8fc;
+}
+.procurement-notice h2 {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+  color: var(--blue);
+}
+.procurement-platforms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.procurement-platforms li {
+  min-width: 0;
+  max-width: 100%;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 100px;
+  padding: 8px 13px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+@media (max-width: 880px) {
+  .procurement-notice {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 16px;
+    margin-block-end: 24px;
+  }
+  .procurement-notice h2 {
+    font-size: 17px;
+  }
+  .procurement-platforms li {
+    padding: 7px 11px;
+    font-size: 13px;
+  }
+}

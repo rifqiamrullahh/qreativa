@@ -75,6 +75,27 @@ export async function generateMetadata(props: Props) {
     openGraph: { title, description, images: [asset(item?.image || s.image)] },
   };
 }
+function ProcurementNotice({ wide = false }: { wide?: boolean }) {
+  const platforms = [
+    "e-Katalog INAPROC",
+    "SIPLah",
+    "PaDi UMKM",
+    "Platform pengadaan lainnya",
+  ];
+  return (
+    <section
+      aria-label="Platform pengadaan"
+      className={`procurement-notice${wide ? " wrap" : ""}`}
+    >
+      <h2>Tersedia di platform pengadaan</h2>
+      <ul className="procurement-platforms">
+        {platforms.map((platform) => (
+          <li key={platform}>{platform}</li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 function Articles({ list }: { list: Row[] }) {
   return (
     <div className="articles">
@@ -203,6 +224,7 @@ export default async function Page(props: Props) {
                 </span>
               </a>
             </section>
+            <ProcurementNotice wide />
             <section className="soft">
               <div className="wrap pad">
                 <div className="heading">
@@ -354,6 +376,7 @@ export default async function Page(props: Props) {
               Harga per unit mengikuti jumlah acuan. Foto ilustrasi dapat
               berbeda dari produk akhir.
             </p>
+            <ProcurementNotice />
             {s.pdf && <a href={asset(s.pdf)}>Unduh katalog PDF ↗</a>}
             <Catalog products={products} initial={slug} s={s} />
           </section>
@@ -369,6 +392,7 @@ export default async function Page(props: Props) {
               sku: item.sku,
             })}
             <Detail p={item} s={s} />
+            <ProcurementNotice wide />
             <section className="wrap pad">
               <h2>Pilihan lainnya</h2>
               <Cards picker={item.type !== "Paket"}
