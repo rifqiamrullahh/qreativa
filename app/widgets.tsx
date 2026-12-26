@@ -76,9 +76,16 @@ function ShirtPicker() {
       </div>
       <span style={{ display: "block", marginTop: 8, fontSize: 14 }}>
         Harga kaos polyester dan katun sudah termasuk sablon.
+        {shirt.extra > 0 && " Warna kaos dan desain sablon pada gambar hanya ilustrasi."}
       </span>
     </fieldset>
   );
+}
+function cover(p: Row, shirt: Shirt) {
+  if (p.type === "Paket" && shirt.extra && ["essential", "raras", "nurse-kit", "premium"].includes(p.slug)) {
+    return { src: `/paket/${p.slug}-${shirt.id}.webp`, alt: `${p.title} dengan kaos ${shirt.label}` };
+  }
+  return { src: asset(p.image), alt: p.title };
 }
 function packagePrice(p: Row, n: number, shirt: Shirt) {
   const base = quote(p, n);
@@ -245,7 +252,7 @@ export function Cards({
           <article className="card" key={p.slug}>
             <a href={link(p, shirt)}>
               <div className="thumb">
-                <img loading="lazy" alt={p.title} src={asset(p.image)} />
+                <img loading="lazy" {...cover(p, shirt)} />
               </div>
               <small>{p.category}</small>
               <h3>
@@ -405,12 +412,38 @@ export function Catalog({
     </>
   );
 }
+function Gallery({ p, src, alt }: { p: Row; src: string; alt: string }) {
+  const [img, I] = useState(src);
+  const pics = Array.from(new Set([src, asset(p.image), ...lines(p.gallery)].filter(Boolean)));
+  return (
+      <div>
+        <button
+          aria-label="Perbesar foto"
+          onClick={() => document.querySelector("dialog")?.showModal()}
+        >
+          <img className="mainpic" src={asset(img)} alt={img === src ? alt : p.title} />
+        </button>
+        <dialog onClick={(e) => e.currentTarget.close()}>
+          <button aria-label="Tutup">
+            <X />
+          </button>
+          <img alt={img === src ? alt : p.title} src={asset(img)} />
+        </dialog>
+        {pics.length > 1 &&
+          pics.map((x) => (
+            <button className="mini" key={x} onClick={() => I(x)}>
+              <img src={asset(x)} alt={x === src ? alt : p.title} />
+            </button>
+          ))}
+        <small>{p.photo} · Warna dan stok dikonfirmasi sebelum produksi.</small>
+      </div>
+  );
+}
 export function Detail({ p, s }: { p: Row; s: Row }) {
   const { shirt } = useContext(ShirtContext);
-  const [img, I] = useState(p.image),
+  const photo = cover(p, shirt),
     [n, N] = useState(String(p.qty || 100)),
-    v = packagePrice(p, +n, shirt),
-    pics = [p.image, ...lines(p.gallery)];
+    v = packagePrice(p, +n, shirt);
   useEffect(() => {
     const val = Number(new URLSearchParams(location.search).get("jumlah"));
     if (val > 0 && Number.isSafeInteger(val)) N(String(val));
@@ -419,27 +452,7 @@ export function Detail({ p, s }: { p: Row; s: Row }) {
   useInquiry(inquiry);
   return (
     <section className="wrap split">
-      <div>
-        <button
-          aria-label="Perbesar foto"
-          onClick={() => document.querySelector("dialog")?.showModal()}
-        >
-          <img className="mainpic" src={asset(img)} alt={p.title} />
-        </button>
-        <dialog onClick={(e) => e.currentTarget.close()}>
-          <button aria-label="Tutup">
-            <X />
-          </button>
-          <img alt={p.title} src={asset(img)} />
-        </dialog>
-        {pics.length > 1 &&
-          pics.map((x) => (
-            <button className="mini" key={x} onClick={() => I(x)}>
-              <img src={asset(x)} alt={p.title} />
-            </button>
-          ))}
-        <small>{p.photo} · Warna dan stok dikonfirmasi sebelum produksi.</small>
-      </div>
+      <Gallery key={photo.src} p={p} {...photo} />
       <div>
         <a href="/katalog">Katalog / {p.category}</a>
         <h1>{p.title}</h1>
