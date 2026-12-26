@@ -74,6 +74,9 @@ function ShirtPicker() {
           </button>
         ))}
       </div>
+      <span style={{ display: "block", marginTop: 8, fontSize: 14 }}>
+        Harga kaos polyester dan katun sudah termasuk sablon.
+      </span>
     </fieldset>
   );
 }
@@ -91,7 +94,7 @@ function link(p: Row, shirt: Shirt, n?: number) {
 }
 function variant(shirt: Shirt) {
   return shirt.extra
-    ? "1 kaos " + shirt.label + " per paket (+" + money(shirt.extra) + ")"
+    ? "1 kaos " + shirt.label + " per paket (+" + money(shirt.extra) + ", sudah termasuk sablon)"
     : "tanpa kaos";
 }
 function request(p: Row, n: number, shirt: Shirt) {
@@ -113,7 +116,7 @@ function request(p: Row, n: number, shirt: Shirt) {
         ]
       : []),
     "Mohon konfirmasi harga, " +
-      (pack && shirt.extra ? "ukuran dan opsi sablon, " : "") +
+      (pack && shirt.extra ? "ukuran kaos dan desain sablon, " : "") +
       "ongkir serta waktu produksi. Terima kasih.",
   ].join("\n");
 }
@@ -260,7 +263,7 @@ export function Cards({
                   / {p.type === "Satuan" ? "pcs" : "paket"}
                   <small> Acuan {p.qty} unit</small>
                   {p.type === "Paket" && shirt.extra > 0 && (
-                    <small> + Kaos {shirt.label}</small>
+                    <small> + Kaos {shirt.label} termasuk sablon</small>
                   )}
                 </span>
               )}
@@ -452,7 +455,7 @@ export function Detail({ p, s }: { p: Row; s: Row }) {
             <ShirtPicker />
             {shirt.extra > 0 && (
               <p className="shirt-note">
-                Termasuk 1 kaos {shirt.label} per paket. Ukuran dan biaya sablon
+                Termasuk 1 kaos {shirt.label} per paket. Ukuran kaos dan desain sablon
                 dikonfirmasi melalui WhatsApp.
               </p>
             )}
