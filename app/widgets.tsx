@@ -1,5 +1,11 @@
 "use client";
-import { useState, useEffect } from "react";
+import {
+  useState,
+  useEffect,
+  createContext,
+  useContext,
+  type ReactNode,
+} from "react";
 import {
   ArrowUpRight,
   Menu,
@@ -11,6 +17,114 @@ import {
 } from "lucide-react";
 import { Row, wa, lines, asset, money, slugify } from "../lib/data";
 import { quote } from "../lib/price.mjs";
+const shirts = [
+  { id: "tanpa", label: "Tanpa kaos", extra: 0 },
+  { id: "polyester", label: "Polyester", extra: 50000 },
+  { id: "katun", label: "Katun", extra: 85000 },
+];
+type Shirt = (typeof shirts)[number];
+const ShirtContext = createContext<{
+  shirt: Shirt;
+  choose: (v: Shirt) => void;
+  message: string;
+  setMessage: (v: string) => void;
+}>({ shirt: shirts[0], choose: () => {}, message: "", setMessage: () => {} });
+export function PackageOptions({ children }: { children: ReactNode }) {
+  const [shirt, select] = useState(shirts[0]),
+    [message, setMessage] = useState("");
+  useEffect(() => {
+    const read = () =>
+      select(
+        shirts.find(
+          (x) => x.id === new URLSearchParams(location.search).get("kaos"),
+        ) || shirts[0],
+      );
+    read();
+    window.addEventListener("popstate", read);
+    return () => window.removeEventListener("popstate", read);
+  }, []);
+  function choose(v: Shirt) {
+    select(v);
+    const u = new URL(location.href);
+    if (v.extra) u.searchParams.set("kaos", v.id);
+    else u.searchParams.delete("kaos");
+    history.replaceState(history.state, "", u);
+  }
+  return (
+    <ShirtContext.Provider value={{ shirt, choose, message, setMessage }}>
+      {children}
+    </ShirtContext.Provider>
+  );
+}
+function ShirtPicker() {
+  const { shirt, choose } = useContext(ShirtContext);
+  return (
+    <fieldset className="shirt-picker">
+      <legend>Tambahan kaos per paket</legend>
+      <div>
+        {shirts.map((v) => (
+          <button
+            type="button"
+            aria-pressed={v.id === shirt.id}
+            key={v.id}
+            onClick={() => choose(v)}
+          >
+            <b>{v.label}</b>
+            <span>{v.extra ? "+" + money(v.extra) : "Harga dasar"}</span>
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+function packagePrice(p: Row, n: number, shirt: Shirt) {
+  const base = quote(p, n);
+  return base && Number.isSafeInteger(n)
+    ? base + (p.type === "Paket" ? shirt.extra : 0)
+    : null;
+}
+function link(p: Row, shirt: Shirt, n?: number) {
+  const qs = new URLSearchParams();
+  if (p.type === "Paket" && shirt.extra) qs.set("kaos", shirt.id);
+  if (n) qs.set("jumlah", String(n));
+  return "/katalog/" + p.slug + (qs.toString() ? "?" + qs : "");
+}
+function variant(shirt: Shirt) {
+  return shirt.extra
+    ? "1 kaos " + shirt.label + " per paket (+" + money(shirt.extra) + ")"
+    : "tanpa kaos";
+}
+function request(p: Row, n: number, shirt: Shirt) {
+  const price = packagePrice(p, n, shirt),
+    pack = p.type === "Paket",
+    unit = pack ? "paket" : "unit";
+  return [
+    "Halo Qreativa, saya ingin meminta penawaran " + p.title + ".",
+    ...(pack ? ["Pilihan: " + variant(shirt)] : []),
+    ...(Number.isSafeInteger(n) && n > 0 ? ["Jumlah: " + n + " " + unit] : []),
+    ...(price
+      ? [
+          "Estimasi: " +
+            money(price) +
+            "/" +
+            unit +
+            " · Total " +
+            money(price * n),
+        ]
+      : []),
+    "Mohon konfirmasi harga, " +
+      (pack && shirt.extra ? "ukuran dan opsi sablon, " : "") +
+      "ongkir serta waktu produksi. Terima kasih.",
+  ].join("\n");
+}
+function useInquiry(msg: string) {
+  const { setMessage } = useContext(ShirtContext);
+  useEffect(() => {
+    setMessage(msg);
+    return () => setMessage("");
+  }, [msg, setMessage]);
+}
+
 const url = () => location.href.split("?")[0];
 function track(name: string) {
   navigator.sendBeacon?.(
@@ -20,7 +134,7 @@ function track(name: string) {
 }
 export function Chat({
   s,
-  msg = "Halo QREATIVA, saya ingin konsultasi merchandise untuk acara saya.",
+  msg: custom,
   label = "Konsultasi Gratis",
   styleName = "btn",
 }: {
@@ -29,6 +143,12 @@ export function Chat({
   label?: string;
   styleName?: string;
 }) {
+  const { message, shirt } = useContext(ShirtContext);
+  const msg =
+    custom ||
+    message ||
+    "Halo Qreativa, saya ingin konsultasi merchandise untuk acara saya." +
+      (shirt.extra ? " Pilihan saya " + variant(shirt) + "." : "");
   return (
     <a
       className={styleName}
@@ -104,42 +224,67 @@ export function Header({ s, page }: { s: Row; page: string }) {
     </>
   );
 }
-export function Cards({ products, s }: { products: Row[]; s: Row }) {
+export function Cards({
+  products,
+  s,
+  picker = true,
+}: {
+  products: Row[];
+  s: Row;
+  picker?: boolean;
+}) {
+  const { shirt } = useContext(ShirtContext);
   return (
-    <div className="grid">
-      {products.map((p) => (
-        <article className="card" key={p.slug}>
-          <a href={"/katalog/" + p.slug}>
-            <div className="thumb">
-              <img loading="lazy" alt={p.title} src={asset(p.image)} />
-            </div>
-            <small>{p.category}</small>
-            <h3>
-              {p.title} <ArrowUpRight size={19} />
-            </h3>
-            <strong>
-              {p.mode === "Hubungi kami"
-                ? p.mode
-                : (p.mode === "Mulai dari" ? "Mulai " : "") + money(p.price)}
-            </strong>
-            {p.mode !== "Hubungi kami" && (
-              <span>
-                {" "}
-                / {p.type === "Satuan" ? "pcs" : "paket"}
-                <small> Acuan {p.qty} unit</small>
-              </span>
-            )}
-          </a>
-          <Chat
-            s={s}
-            msg={"Halo QREATIVA, boleh minta penawaran " + p.title + "?"}
-            label="Tanya harga"
-            styleName="ask"
-          />
-        </article>
-      ))}
-    </div>
+    <>
+      {picker && products.some((p) => p.type === "Paket") && <ShirtPicker />}
+      <div className="grid">
+        {products.map((p) => (
+          <article className="card" key={p.slug}>
+            <a href={link(p, shirt)}>
+              <div className="thumb">
+                <img loading="lazy" alt={p.title} src={asset(p.image)} />
+              </div>
+              <small>{p.category}</small>
+              <h3>
+                {p.title} <ArrowUpRight size={19} />
+              </h3>
+              <strong aria-live="polite">
+                {p.mode === "Hubungi kami" || !cardPrice(p, shirt)
+                  ? "Hubungi kami"
+                  : (p.mode === "Mulai dari" ? "Mulai " : "") +
+                    money(cardPrice(p, shirt)!)}
+              </strong>
+              {p.mode !== "Hubungi kami" && (
+                <span>
+                  {" "}
+                  / {p.type === "Satuan" ? "pcs" : "paket"}
+                  <small> Acuan {p.qty} unit</small>
+                  {p.type === "Paket" && shirt.extra > 0 && (
+                    <small> + Kaos {shirt.label}</small>
+                  )}
+                </span>
+              )}
+            </a>
+            <Chat
+              s={s}
+              msg={
+                p.type === "Paket"
+                  ? request(p, Number(p.qty || 100), shirt)
+                  : "Halo Qreativa, boleh minta penawaran " + p.title + "?"
+              }
+              label="Tanya harga"
+              styleName="ask"
+            />
+          </article>
+        ))}
+      </div>
+    </>
   );
+}
+function cardPrice(p: Row, shirt: Shirt) {
+  return p.type === "Paket"
+    ? packagePrice(p, Number(p.qty || 100), shirt)
+    : Number(p.price);
 }
 export function Catalog({
   products,
@@ -156,6 +301,8 @@ export function Catalog({
     [use, U] = useState(""),
     [sort, S] = useState(""),
     [pg, P] = useState(1);
+  const { shirt } = useContext(ShirtContext);
+  useEffect(() => P(1), [shirt]);
   const data = products.filter(
     (p) =>
       (p.title + " " + p.items + " " + p.description)
@@ -163,7 +310,10 @@ export function Catalog({
         .includes(q.toLowerCase()) &&
       (!cat || slugify(p.category) === cat) &&
       (!use || p.occasion === use) &&
-      (!limit || (p.mode !== "Hubungi kami" && p.price <= limit)),
+      (!limit ||
+        (p.mode !== "Hubungi kami" &&
+          !!cardPrice(p, shirt) &&
+          cardPrice(p, shirt)! <= limit)),
   );
   if (sort)
     data.sort((a, b) =>
@@ -173,7 +323,8 @@ export function Catalog({
           ? 1
           : b.mode === "Hubungi kami"
             ? -1
-            : (a.price - b.price) * Number(sort),
+            : ((cardPrice(a, shirt) || 0) - (cardPrice(b, shirt) || 0)) *
+              Number(sort),
     );
   return (
     <>
@@ -212,7 +363,7 @@ export function Catalog({
           onChange={(e) => L(+e.target.value)}
         >
           <option value="">Semua harga</option>
-          {[50000, 75000, 100000, 150000].map((n) => (
+          {[50000, 75000, 100000, 150000, 200000].map((n) => (
             <option key={n} value={n}>
               Maks. {money(n)}
             </option>
@@ -225,7 +376,12 @@ export function Catalog({
           <option value="-1">Termahal</option>
         </select>
       </div>
-      <Cards products={data.slice((pg - 1) * 12, pg * 12)} s={s} />
+      {products.some((p) => p.type === "Paket") && <ShirtPicker />}
+      <Cards
+        picker={false}
+        products={data.slice((pg - 1) * 12, pg * 12)}
+        s={s}
+      />
       {!data.length && (
         <p>
           Belum ada yang cocok. Coba ubah filter atau konsultasikan kebutuhan
@@ -247,10 +403,17 @@ export function Catalog({
   );
 }
 export function Detail({ p, s }: { p: Row; s: Row }) {
+  const { shirt } = useContext(ShirtContext);
   const [img, I] = useState(p.image),
     [n, N] = useState(String(p.qty || 100)),
-    v = quote(p, +n),
+    v = packagePrice(p, +n, shirt),
     pics = [p.image, ...lines(p.gallery)];
+  useEffect(() => {
+    const val = Number(new URLSearchParams(location.search).get("jumlah"));
+    if (val > 0 && Number.isSafeInteger(val)) N(String(val));
+  }, []);
+  const inquiry = request(p, +n, shirt);
+  useInquiry(inquiry);
   return (
     <section className="wrap split">
       <div>
@@ -284,6 +447,17 @@ export function Detail({ p, s }: { p: Row; s: Row }) {
           ))}
         </ul>
         <p className="pre">{p.spec}</p>
+        {p.type === "Paket" && (
+          <>
+            <ShirtPicker />
+            {shirt.extra > 0 && (
+              <p className="shirt-note">
+                Termasuk 1 kaos {shirt.label} per paket. Ukuran dan biaya sablon
+                dikonfirmasi melalui WhatsApp.
+              </p>
+            )}
+          </>
+        )}
         {p.moq && <p>Min. {p.moq} unit</p>}
         {p.lead && <p>Produksi {p.lead}</p>}
         <label>
@@ -299,7 +473,8 @@ export function Detail({ p, s }: { p: Row; s: Row }) {
         <p aria-live="polite">
           {v ? (
             <>
-              {p.mode} {money(v)}/unit · Total <b>{money(v * +n)}</b>
+              {p.mode} {money(v)}/{p.type === "Paket" ? "paket" : "unit"} ·
+              Total <b>{money(v * +n)}</b>
               <small>
                 Harga acuan {p.qty} unit. Konfirmasi harga akhir dan ongkir.
               </small>
@@ -308,25 +483,17 @@ export function Detail({ p, s }: { p: Row; s: Row }) {
             "Konfirmasikan jumlah dan harga kepada kami."
           )}
         </p>
-        <Chat
-          s={s}
-          label="Minta Penawaran"
-          msg={
-            "Halo QREATIVA, saya tertarik dengan " +
-            p.title +
-            (+n > 0 ? " untuk " + n + " unit" : "") +
-            (v ? ", estimasi " + money(v * +n) : "") +
-            ". Mohon informasi harga dan waktu produksi."
-          }
-        />
+        <Chat s={s} label="Minta Penawaran" msg={inquiry} />
       </div>
     </section>
   );
 }
 export function Planner({ s, products }: { s: Row; products: Row[] }) {
+  const { shirt } = useContext(ShirtContext);
   const [a, set] = useState(["100", "8000000", "", "", ""]),
     [n, b, event, city, pref] = a,
-    valid = Number.isInteger(+n) && +n > 0 && +b > 0;
+    valid =
+      Number.isSafeInteger(+n) && +n > 0 && Number.isSafeInteger(+b) && +b > 0;
   const msg =
     "Halo QREATIVA, saya membutuhkan " +
     n +
@@ -341,9 +508,26 @@ export function Planner({ s, products }: { s: Row; products: Row[] }) {
     ".";
   const matches = products
     .filter(
-      (p) => p.type !== "Satuan" && quote(p, +n) && quote(p, +n) * +n <= +b,
+      (p) =>
+        p.type === "Paket" &&
+        packagePrice(p, +n, shirt) &&
+        packagePrice(p, +n, shirt)! * +n <= +b,
     )
-    .sort((x, y) => quote(y, +n) - quote(x, +n));
+    .sort((x, y) => packagePrice(y, +n, shirt)! - packagePrice(x, +n, shirt)!);
+  const inquiry = valid
+    ? msg +
+      "\nPilihan: " +
+      variant(shirt) +
+      "\n" +
+      (matches
+        .map((p) => p.title + " · " + money(packagePrice(p, +n, shirt)! * +n))
+        .join("\n") || "Mohon opsi paket custom.")
+    : "";
+  useInquiry(
+    typeof window !== "undefined" && location.pathname.startsWith("/kalkulator")
+      ? inquiry
+      : "",
+  );
   return (
     <section className="blue" id="anggaran">
       <div className="wrap split">
@@ -374,6 +558,7 @@ export function Planner({ s, products }: { s: Row; products: Row[] }) {
               </label>
             ))}
           </div>
+          <ShirtPicker />
         </div>
         <div className="sheet" aria-live="polite">
           {!valid ? (
@@ -383,9 +568,9 @@ export function Planner({ s, products }: { s: Row; products: Row[] }) {
               <small>Batas per peserta</small>
               <h3>{money(Math.floor(+b / +n))}</h3>
               {matches.map((p) => (
-                <a className="result" href={"/katalog/" + p.slug} key={p.slug}>
+                <a className="result" href={link(p, shirt, +n)} key={p.slug}>
                   {p.title}
-                  <b>{money(quote(p, +n) * +n)}</b>
+                  <b>{money(packagePrice(p, +n, shirt)! * +n)}</b>
                   <ChevronRight size={17} />
                 </a>
               ))}
@@ -396,15 +581,7 @@ export function Planner({ s, products }: { s: Row; products: Row[] }) {
                 Hasil berdasarkan jumlah dan anggaran. Detail acara ikut dikirim
                 saat konsultasi. Konfirmasi ongkir dan harga akhir.
               </p>
-              <Chat
-                s={s}
-                label="Konsultasi Anggaran"
-                msg={
-                  msg +
-                  " Pilihan paket " +
-                  (matches.map((p) => p.title).join(", ") || "custom")
-                }
-              />
+              <Chat s={s} label="Konsultasi Anggaran" msg={inquiry} />
             </>
           )}
         </div>

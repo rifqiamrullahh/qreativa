@@ -13,6 +13,7 @@ import sanitize from "sanitize-html";
 import { base, getContent } from "../../lib/content";
 import { Row, asset, slugify, money } from "../../lib/data";
 import {
+  PackageOptions,
   Header,
   Chat,
   Catalog,
@@ -148,7 +149,7 @@ export default async function Page(props: Props) {
   );
   let index = 0;
   return (
-    <>
+    <PackageOptions>
       <Header s={s} page={page} />
       <main>
         {page &&
@@ -370,7 +371,7 @@ export default async function Page(props: Props) {
             <Detail p={item} s={s} />
             <section className="wrap pad">
               <h2>Pilihan lainnya</h2>
-              <Cards
+              <Cards picker={item.type !== "Paket"}
                 s={s}
                 products={products.filter((x) => x !== item).slice(0, 4)}
               />
@@ -514,6 +515,6 @@ export default async function Page(props: Props) {
           </div>
         </div>
       </footer>
-    </>
+    </PackageOptions>
   );
 }
