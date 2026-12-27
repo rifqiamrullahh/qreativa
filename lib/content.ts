@@ -21,8 +21,9 @@ export const getContent = cache(async (): Promise<Row[]> => {
     if (data.length < 200) return rows;
   }
 });
-export const base =
+export const base = (
   process.env.NEXT_PUBLIC_SITE_URL ||
   (process.env.VERCEL_PROJECT_PRODUCTION_URL
     ? "https://" + process.env.VERCEL_PROJECT_PRODUCTION_URL
-    : "http://localhost:3000");
+    : "http://localhost:3000")
+).replace(/\/+$/, "");

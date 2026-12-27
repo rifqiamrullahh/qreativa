@@ -12,6 +12,7 @@ import {
 import sanitize from "sanitize-html";
 import { base, getContent } from "../../lib/content";
 import { Row, asset, slugify, money } from "../../lib/data";
+import { quote } from "../../lib/price.mjs";
 import {
   PackageOptions,
   Header,
@@ -23,6 +24,7 @@ import {
   Share,
 } from "../widgets";
 import styles from "./hero.module.css";
+import Analytics from "../analytics";
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ path?: string[] }> };
 const pages: Record<string, string> = {
@@ -61,18 +63,29 @@ async function resolve({ params }: Props) {
   return { page, slug, s, products, posts, item, group, path };
 }
 export async function generateMetadata(props: Props) {
-  const { item, s, page, path, slug } = await resolve(props),
-    title =
-      (item?.seo || item?.title || (page === "kategori" ? slug : pages[page])) +
-      " | " +
-      s.title,
-    description = item?.meta || item?.description || s.meta || s.description;
+  const { item, s, page, path, slug, products } = await resolve(props);
+  const category = products.find((p) => slugify(p.category || "") === slug)?.category;
+  const sections: Record<string, {title: string; description: string}> = {
+    "": {title: "Seminar Kit & Merchandise Custom Purwokerto", description: s.meta || s.description},
+    katalog: {title: "Katalog Seminar Kit, Souvenir & Merchandise Custom", description: "Lihat paket seminar kit, suvenir batik, hadiah perusahaan, dan kit pelatihan kesehatan. Pilih isi, anggaran, logo dan tambahan kaos bersablon."},
+    blog: {title: "Panduan Seminar Kit, Merchandise & Pengadaan", description: "Inspirasi produk, cara menghitung anggaran seminar kit, pemilihan merchandise custom, dan ide pengadaan untuk perusahaan serta instansi."},
+    tentang: {title: "Tentang Qreativa – Vendor Merchandise & Seminar Kit", description: "Qreativa membantu perusahaan, instansi, sekolah dan penyelenggara acara memilih merchandise custom sesuai anggaran, dari desain hingga pengiriman."},
+    kalkulator: {title: "Kalkulator Anggaran Seminar Kit & Merchandise", description: "Hitung anggaran seminar kit per peserta dan bandingkan pilihan paket serta tambahan kaos custom sebelum meminta penawaran."},
+    kategori: {title: "Katalog " + (category || slug || "Merchandise") + " Custom", description: "Jelajahi koleksi " + (category || slug || "merchandise") + " Qreativa untuk seminar, pelatihan, acara dan kebutuhan pengadaan perusahaan."},
+    privasi: {title: "Kebijakan Privasi", description: "Informasi penggunaan data, konsultasi WhatsApp dan pengaturan analitik website Qreativa."},
+  };
+  const title = (item?.seo || (item ? item.title + (page === "katalog" ? " – Seminar Kit Custom" : "") : sections[page].title)) + " | " + s.title;
+  const description = item?.meta || item?.description || sections[page].description;
+  const canonical = new URL("/" + path.join("/"), base).toString();
+  const image = asset(item?.image || s.image);
+  const images = image ? [new URL(image, base).toString()] : [];
   return {
     title,
     description,
-    alternates: { canonical: "/" + path.join("/") },
+    alternates: { canonical },
     icons: { icon: asset(s.icon) || "/q-mark.svg", apple: "/qreativa-180.png" },
-    openGraph: { title, description, images: [asset(item?.image || s.image)] },
+    openGraph: { title, description, images, url: canonical, siteName: s.title, locale: "id_ID", type: page === "blog" && item ? "article" as const : "website" as const },
+    twitter: { card: "summary_large_image" as const, title, description, images },
   };
 }
 function ProcurementNotice({ wide = false }: { wide?: boolean }) {
@@ -181,6 +194,19 @@ export default async function Page(props: Props) {
           })}
         {page === "" && (
           <>
+            {jsonld({
+              "@context": "https://schema.org",
+              "@type": "Organization",
+              "@id": base + "/#organization",
+              name: s.title,
+              url: base + "/",
+              logo: new URL(asset(s.logo) || "/q-mark.svg", base).toString(),
+              description: s.description,
+              telephone: s.phone ? "+" + String(s.phone).replace(/^0/, "62").replace(/\D/g, "") : undefined,
+              contactPoint: s.phone ? { "@type": "ContactPoint", telephone: "+" + String(s.phone).replace(/^0/, "62").replace(/\D/g, ""), contactType: "customer service", availableLanguage: "Indonesian", areaServed: "ID" } : undefined,
+              sameAs: [s.instagram, s.tiktok].filter((url) => typeof url === "string" && /^https:\/\//.test(url)),
+            })}
+            {jsonld({ "@context": "https://schema.org", "@type": "WebSite", "@id": base + "/#website", name: s.title, url: base + "/", inLanguage: "id-ID", publisher: { "@id": base + "/#organization" } })}
             {s.banner && <div className="banner">{s.banner}</div>}
             <section className={"wrap " + styles.hero}>
               <div>
@@ -390,6 +416,19 @@ export default async function Page(props: Props) {
               image: new URL(item.image, base),
               description: item.description,
               sku: item.sku,
+              url: new URL("/katalog/" + item.slug, base).toString(),
+              brand: { "@type": "Brand", name: s.title },
+              ...(Number(item.qty) > 0 && quote(item, Number(item.qty)) ? {
+                offers: {
+                  "@type": "Offer",
+                  price: quote(item, Number(item.qty)),
+                  priceCurrency: "IDR",
+                  url: new URL("/katalog/" + item.slug, base).toString(),
+                  eligibleQuantity: { "@type": "QuantitativeValue", minValue: Number(item.qty), unitText: "paket" },
+                  description: "Harga acuan per paket untuk " + item.qty + " unit. Konfirmasi harga dan ongkir akhir.",
+                  seller: { "@type": "Organization", "@id": base + "/#organization", name: s.title },
+                },
+              } : {}),
             })}
             <Detail p={item} s={s} />
             <ProcurementNotice wide />
@@ -416,6 +455,11 @@ export default async function Page(props: Props) {
               headline: item.title,
               image: new URL(item.image, base),
               datePublished: item.published_at,
+              description: item.description,
+              mainEntityOfPage: new URL("/blog/" + item.slug, base).toString(),
+              inLanguage: "id-ID",
+              author: { "@type": item.author && !/qreativa|tim/i.test(item.author) ? "Person" : "Organization", name: item.author || s.title },
+              publisher: { "@type": "Organization", "@id": base + "/#organization", name: s.title },
             })}
             <article className="wrap prose pad">
               <a href="/blog">Inspirasi / {item.category}</a>
@@ -490,7 +534,13 @@ export default async function Page(props: Props) {
               Kami mencatat halaman yang dilihat serta klik WhatsApp untuk
               mengevaluasi katalog. Pencatatan ini tidak menyimpan isi pesan.
               Tombol WhatsApp membuka aplikasi pihak ketiga. Anda dapat meninjau
-              pesan sebelum mengirimnya.
+              pesan sebelum mengirimnya. Jika Google Analytics diaktifkan, kami
+              hanya memuatnya setelah persetujuan Anda untuk mengukur kunjungan
+              halaman dan klik konsultasi. Google Analytics dapat menggunakan
+              cookie untuk mengenali kunjungan serta informasi teknis perangkat dan browser. Anda dapat mengubah pilihan kapan saja
+              di halaman ini. Isi pesan WhatsApp, nomor pelanggan, dan nilai
+              formulir tidak dikirim melalui pelacakan khusus kami.
+              <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noreferrer"> Cara Google menggunakan data dari situs mitra.</a>
             </p>
             <p>
               Informasi yang Anda kirim digunakan untuk menyiapkan penawaran dan
@@ -539,6 +589,7 @@ export default async function Page(props: Props) {
           </div>
         </div>
       </footer>
+      <Analytics id={process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || (base === "https://qreativa-trial.odd-marjoram.workers.dev" ? "G-3Q5QM68KZN" : "")} siteOrigin={base} showSettings={page === "privasi"} />
     </PackageOptions>
   );
 }

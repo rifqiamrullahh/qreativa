@@ -7,7 +7,7 @@
     "build": "next build --webpack",
     "dev": "next dev --webpack",
     "start": "next start",
-    "cf:build": "QREATIVA_TRIAL=1 NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL:-https://qreativa.vercel.app} vinext build",
+    "cf:build": "QREATIVA_TRIAL=1 NEXT_PUBLIC_SITE_URL=${QREATIVA_CANONICAL_URL:-https://qreativa-trial.odd-marjoram.workers.dev} vinext build",
     "cf:deploy": "wrangler deploy",
     "cf:preview": "wrangler dev --local",
     "precf:build": "npm test",

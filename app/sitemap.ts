@@ -1,14 +1,8 @@
 import { base, getContent } from "../lib/content";
+import { sitemapPaths } from "../lib/seo.mjs";
 export const dynamic = "force-dynamic";
 export default async function sitemap() {
-  return [
-    "",
-    "/katalog",
-    "/tentang",
-    "/blog",
-    "/kalkulator",
-    ...(await getContent())
-      .filter((p) => ["produk", "artikel"].includes(p.kind))
-      .map((p) => (p.kind === "artikel" ? "/blog/" : "/katalog/") + p.slug),
-  ].map((path) => ({ url: base + path }));
+  return sitemapPaths(await getContent()).map((path) => ({
+    url: new URL(path, base + "/").toString(),
+  }));
 }

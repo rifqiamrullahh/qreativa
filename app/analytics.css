@@ -1,0 +1,18 @@
+.qr-analytics-banner {
+  position: fixed; right: 20px; bottom: 24px; z-index: 90;
+  width: min(440px, calc(100% - 40px)); padding: 16px;
+  border: 1px solid #d5dfea; border-radius: 14px; background: #fff; color: #12304a;
+  box-shadow: 0 8px 30px #001f4226; font-size: 14px;
+}
+.qr-analytics-banner p { margin: 6px 0 12px; line-height: 1.5; }
+.qr-analytics-banner a { text-decoration: underline; color: #003d79; }
+.qr-analytics-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.qr-analytics-actions button, .qr-analytics-settings button {
+  border: 1px solid #003d79; border-radius: 9px; background: #fff; color: #003d79;
+  font: inherit; font-weight: 650; padding: 9px 16px; cursor: pointer;
+}
+.qr-analytics-actions button:last-child { background: #003d79; color: #fff; }
+.qr-analytics-settings { margin: 20px auto; width: min(1100px, calc(100% - 40px)); }
+@media (max-width: 880px) {
+  .qr-analytics-banner { bottom: calc(78px + env(safe-area-inset-bottom, 0px)); right: 12px; width: calc(100% - 24px); padding: 12px; }
+}
